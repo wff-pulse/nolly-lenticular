@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-/* ノーリーの正月おみくじ（振って引く）試作。ノーリー・カードの絵は仮素材 */
+/* ノーリーの正月おみくじ（振って引く）試作。ノーリーは三面図、カードの背景は仮素材 */
 :root{--red:#b3122e;--deep:#6e0a1c;--gold:#e8b34a;--cream:#fff7e8;--ink:#2b1a12}
 *{box-sizing:border-box;margin:0;min-width:0}
 html,body{height:100%}
@@ -26,10 +26,11 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @keyframes rattle{25%{transform:rotate(-9deg) translateX(-4px)}75%{transform:rotate(9deg) translateX(4px)}}
 #stick{transition:transform .9s cubic-bezier(.2,1.4,.4,1)}
 #stick.out{transform:translateY(-70px)}
-.nolly .eye-d{display:none}.nolly.dizzy .eye-n{display:none}.nolly.dizzy .eye-d{display:inline}
+.nolly .dz{display:none}.nolly.dizzy .dz{display:inline}.nolly{transform-box:fill-box;transform-origin:50% 100%}.nolly.dizzy{animation:wob .5s ease-in-out infinite}@keyframes wob{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}.orbit{transform-box:fill-box;transform-origin:center;animation:spin 1.2s linear infinite}
 .nolly.dizzy .spin{animation:spin .6s linear infinite;transform-box:fill-box;transform-origin:center}
 @keyframes spin{to{transform:rotate(360deg)}}
 .hint{font-size:18px;font-weight:700;text-align:center;min-height:2.6em;margin:10px 0}
+.hint small{font-size:13px;font-weight:500;opacity:.85}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(40,0,10,.78);padding:20px;z-index:10;overflow:auto}
 .overlay.on{display:flex}
@@ -38,7 +39,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 /* カード（2:3） */
 .card{position:relative;width:min(260px,68vw);aspect-ratio:2/3;border-radius:16px;overflow:hidden;color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.35);animation:pop .5s cubic-bezier(.2,1.5,.4,1)}
 .card .sky{position:absolute;inset:0}
-.card img{position:absolute;left:50%;bottom:16%;width:58%;transform:translateX(-50%)}
+.card img{position:absolute;left:50%;bottom:15%;width:62%;transform:translateX(-50%);filter:drop-shadow(0 6px 8px rgba(0,0,0,.3))}
 .card .rank{position:absolute;top:0;left:0;right:0;height:25%;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900;color:#fff;text-shadow:0 2px 0 var(--red),0 0 14px rgba(0,0,0,.35);letter-spacing:.12em}
 .card .name{position:absolute;left:0;right:0;bottom:0;padding:10px;background:rgba(255,247,232,.92);text-align:center;font-weight:900;font-size:15px}
 .card .name small{display:block;font-weight:500;font-size:11px;opacity:.7}
@@ -80,7 +81,11 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
         <rect x="108" y="172" width="40" height="120" rx="4" fill="#fff7e8"/>
         <text x="128" y="200" font-size="24" font-weight="900" fill="#b3122e" text-anchor="middle" style="writing-mode:vertical-rl">御神籤</text>
       </g>
-      <g id="nollyStage" class="nolly" transform="translate(220 100) scale(1.05)"></g>
+      <g id="nollyStage" class="nolly">
+        <image href="../assets/nolly-side.webp" x="-392" y="86" width="155" height="239" transform="scale(-1 1)"/>
+        <g class="dz"><circle cx="270" cy="199" r="11" fill="#fff7e8"/><path class="spin" d="M270 199 m0 -1 a2 2 0 1 1 -2 2 a4 4 0 1 1 6 -3 a7 7 0 1 1 -11 5" fill="none" stroke="#e8602c" stroke-width="2.5"/>
+          <g class="orbit"><path d="M0 -8 L2.5 0 L0 8 L-2.5 0Z" transform="translate(296 92)" fill="#ffe28a"/><path d="M0 -8 L2.5 0 L0 8 L-2.5 0Z" transform="translate(340 100)" fill="#ffe28a"/><path d="M0 -8 L2.5 0 L0 8 L-2.5 0Z" transform="translate(318 80)" fill="#ffe28a"/></g></g>
+      </g>
     </svg>
   </div>
   <p class="hint" id="hint" aria-live="polite"></p>
@@ -97,10 +102,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 {
 const $ = s => document.querySelector(s);
 
-/* ===== 仮のノーリー ===== */
-const NOLLY = `<path d="M150 190 C200 190 205 120 180 110" fill="none" stroke="#141414" stroke-width="18" stroke-linecap="round"/><g fill="#141414"><ellipse cx="100" cy="165" rx="58" ry="50"/><circle cx="50" cy="160" r="14"/><circle cx="150" cy="160" r="14"/><circle cx="62" cy="128" r="14"/><circle cx="138" cy="128" r="14"/></g><g fill="none" stroke-width="3" stroke-linecap="round"><path d="M70 150 q10 -12 22 -4" stroke="#ff6b9a"/><path d="M118 172 q12 -10 22 0" stroke="#4cc3ff"/><path d="M88 190 q8 -10 18 -2" stroke="#ffd23f"/><path d="M84 52 q8 -8 16 0" stroke="#7ee081"/></g><path d="M56 62 L64 16 L92 46 Z" fill="#141414"/><path d="M144 62 L136 16 L108 46 Z" fill="#141414"/><path d="M64 52 L67 30 L82 46 Z" fill="#f2a1b3"/><path d="M136 52 L133 30 L118 46 Z" fill="#f2a1b3"/><circle cx="100" cy="88" r="48" fill="#141414"/><circle cx="58" cy="96" r="12" fill="#141414"/><circle cx="142" cy="96" r="12" fill="#141414"/><g class="eye-n"><ellipse cx="80" cy="90" rx="10" ry="12" fill="#f5d76e"/><ellipse cx="120" cy="90" rx="10" ry="12" fill="#f5d76e"/><ellipse cx="80" cy="91" rx="4" ry="9" fill="#111"/><ellipse cx="120" cy="91" rx="4" ry="9" fill="#111"/><path d="M84 82 l3 4 -3 4 -3 -4 Z" fill="#fff"/><path d="M124 82 l3 4 -3 4 -3 -4 Z" fill="#fff"/></g><g class="eye-d" fill="none" stroke="#f5d76e" stroke-width="2.5"><path class="spin" d="M80 90 m0 -1 a2 2 0 1 1 -2 2 a4 4 0 1 1 6 -3 a7 7 0 1 1 -11 5"/><path class="spin" d="M120 90 m0 -1 a2 2 0 1 1 -2 2 a4 4 0 1 1 6 -3 a7 7 0 1 1 -11 5"/></g><path d="M96 104 h8 l-4 5 Z" fill="#f2a1b3"/><path d="M90 112 q5 6 10 0 q5 6 10 0" fill="none" stroke="#777" stroke-width="2"/><ellipse cx="80" cy="210" rx="16" ry="10" fill="#1c1c1c"/><ellipse cx="120" cy="210" rx="16" ry="10" fill="#1c1c1c"/>`;
-const NOLLY_URL = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 5 200 220">${NOLLY}</svg>`);
-$('#nollyStage').innerHTML = NOLLY;
+/* ===== ノーリー（三面図より） ===== */
+const NOLLY_URL = '../assets/nolly-front.webp';
 
 /* ===== カード定義（本番の絵ができたら img を差し替え） ===== */
 const OUT = [
@@ -170,17 +173,32 @@ function render(){
 
 async function askMotion(){
   if (!ac) try{ ac = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){}
-  try{
-    if (typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) await DeviceMotionEvent.requestPermission();
-  }catch(e){}
+  if (typeof DeviceMotionEvent === 'undefined') return 'unsupported';
+  if (typeof DeviceMotionEvent.requestPermission === 'function'){
+    try{ return await DeviceMotionEvent.requestPermission(); }catch(e){ return 'denied'; }
+  }
+  return 'granted';
+}
+
+/* 振る動きが届いているかの確認（届かなければ案内を出す） */
+let sensorSeen = false, sensorT;
+function watchSensor(status){
+  clearTimeout(sensorT);
+  sensorT = setTimeout(() => {
+    if (sensorSeen || !active) return;
+    $('#hint').innerHTML = status === 'denied'
+      ? '振る動きが使えません<br><small>ページを開き直して「許可」を選んでください</small>'
+      : '振る動きが見つかりません<br><small>スマホで開いてください</small>';
+  }, 1500);
 }
 
 $('#start').addEventListener('click', async () => {
-  await askMotion();
+  const status = await askMotion();
   if (S.lastDay === S.day){ const t = S.today; open(cardHTML(findCard(t.id), t.rank, t.rank === '大吉' ? 'gold' : '') + `<button class="gold" data-close>とじる</button>`); return; }
   if (!S.kinen) return otoshidamaKinen();
   active = true; $('#start').hidden = true;
-  $('#hint').innerHTML = 'スマホを振って<br>おみくじを引こう';
+  $('#hint').innerHTML = 'スマホをしっかり持って<br>シャカシャカ振ってね';
+  watchSensor(status);
 });
 
 /* お年賀（正月記念NFT）：初回のみ。包みを3回つつくと開く */
@@ -241,15 +259,23 @@ function result(rank, card){
 }
 
 /* 振る動きの検知 */
+/* スマホ本体を振ったときの加速度で判定する（画面のタップでは振れない） */
 let lastMag = null, lastShake = 0;
+const SHAKE_LINEAR = 14;   // 重力を除いた加速度（m/s²）がこれを超えたら1回
+const SHAKE_DELTA = 12;    // 重力込みの値しか取れない機種用：前回との差
 window.addEventListener('devicemotion', e => {
-  const a = e.accelerationIncludingGravity; if (!a) return;
-  const m = Math.hypot(a.x || 0, a.y || 0, a.z || 0), now = Date.now();
-  if (lastMag !== null && Math.abs(m - lastMag) > 12 && now - lastShake > 160){ lastShake = now; shake(); }
+  const lin = e.acceleration, g = e.accelerationIncludingGravity;
+  if ((lin && lin.x != null) || (g && g.x != null)) sensorSeen = true;
+  const now = Date.now(); if (now - lastShake < 170) return;
+  if (lin && lin.x != null){
+    if (Math.hypot(lin.x, lin.y, lin.z) > SHAKE_LINEAR){ lastShake = now; shake(); }
+    return;
+  }
+  if (!g || g.x == null) return;
+  const m = Math.hypot(g.x, g.y, g.z);
+  if (lastMag !== null && Math.abs(m - lastMag) > SHAKE_DELTA){ lastShake = now; shake(); }
   lastMag = m;
 });
-/* 振れない環境用：箱やノーリーのタップでも振れる */
-$('.stage svg').addEventListener('click', shake);
 
 /* コレクション */
 $('#openCol').addEventListener('click', () => {
