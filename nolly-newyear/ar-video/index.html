@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ノーリーが動きだす</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<script type="importmap">
+{"imports":{"three":"./lib/three/three.module.min.js","three/addons/":"./lib/three/addons/"}}
+</script>
+<style>
+/* 写真にスマホをかざすと、写真の上で動画が再生される（MindAR 画像認識）試作 */
+:root{--red:#b3122e;--deep:#6e0a1c;--gold:#e8b34a;--cream:#fff7e8;--ink:#2b1a12}
+*{box-sizing:border-box;margin:0;min-width:0}
+html,body{height:100%}
+body{font-family:'Zen Maru Gothic',sans-serif;background:radial-gradient(circle at 50% 30%,#c8183a,var(--red) 45%,var(--deep));color:var(--cream);overflow:hidden}
+button,.btn{font:inherit;cursor:pointer;border:0;border-radius:999px;min-height:48px;padding:0 22px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+button:focus-visible,.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button:disabled{opacity:.5}
+.gold{background:var(--gold);color:var(--ink)}
+.ghost{background:rgba(255,255,255,.14);color:var(--cream)}
+#home{position:fixed;inset:0;overflow:auto;padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 24px);display:flex;flex-direction:column;align-items:center;gap:18px}
+h1{font-size:clamp(28px,8vw,40px);font-weight:900;line-height:1.15;text-align:center}
+.lead{text-align:center;font-size:15px;opacity:.9}
+.preview{position:relative;width:min(220px,55vw);aspect-ratio:2/3;border-radius:14px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.preview img,.preview video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.preview video{opacity:0;transition:opacity .8s}
+.preview:hover video,.preview.play video{opacity:1}
+.steps{width:min(380px,100%);font-size:14px;line-height:1.7;padding-left:1.4em}
+.main{width:min(360px,100%);min-height:60px;font-size:18px}
+details{width:min(380px,100%);background:rgba(0,0,0,.2);border-radius:14px;padding:12px 16px;font-size:14px}
+summary{cursor:pointer;font-weight:700}
+details label{display:block;margin-top:12px}
+details input{display:block;margin-top:6px;font-size:14px;max-width:100%}
+.prog{height:8px;border-radius:4px;background:rgba(255,255,255,.2);margin-top:12px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+.small{font-size:12px;opacity:.75;margin-top:8px}
+/* AR画面 */
+#arWrap{position:fixed;inset:0;display:none;background:#000}
+#arWrap.on{display:block}
+#ar{position:absolute;inset:0;overflow:hidden}
+.scan{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;transition:opacity .3s}
+.scan.hide{opacity:0}
+.scan .frame{width:min(58vw,300px);aspect-ratio:2/3;border:3px solid rgba(255,255,255,.9);border-radius:16px;box-shadow:0 0 0 9999px rgba(0,0,0,.25);animation:breath 1.6s ease-in-out infinite}
+@keyframes breath{50%{transform:scale(1.04)}}
+.scan p{margin-top:18px;font-weight:700;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.bar{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:10px;padding:14px 16px calc(env(safe-area-inset-bottom) + 18px);background:linear-gradient(transparent,rgba(0,0,0,.5))}
+.toast{position:absolute;top:calc(env(safe-area-inset-top) + 16px);left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);padding:8px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .3s}
+.toast.on{opacity:1}
+.err{color:#ffd0d0;font-size:14px;text-align:center;display:none}
+.err.on{display:block}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section id="home">
+  <h1>写真にかざすと<br>ノーリーが動きだす</h1>
+  <p class="lead">スマホのカメラを写真に向けると、<br>写真の中のノーリーが動画になって動きます</p>
+  <div class="preview" id="pv"><img id="pvImg" src="sample/card.jpg" alt="見本の写真"><video id="pvVid" src="sample/card.mp4" muted loop playsinline></video></div>
+  <ol class="steps">
+    <li>上の写真を印刷するか、別の画面に表示しておく</li>
+    <li>「カメラを起動」を押して、カメラの使用を許可する</li>
+    <li>写真全体が枠に入るようにスマホをかざす</li>
+  </ol>
+  <button class="gold main" id="go">カメラを起動</button>
+  <p class="err" id="err"></p>
+  <a class="btn ghost" href="sample/card.jpg" target="_blank" rel="noopener">見本の写真を大きく表示</a>
+  <details>
+    <summary>写真と動画を差し替えて試す</summary>
+    <label>かざす写真（JPG・PNG）<input type="file" id="fImg" accept="image/*"></label>
+    <label>流す動画（MP4）<input type="file" id="fVid" accept="video/*"></label>
+    <div class="prog" aria-hidden="true"><i id="bar"></i></div>
+    <p class="small" id="status">見本（初日の出のカード）を使用中</p>
+    <p class="small">写真と動画は同じ縦横比にすると、写真の上にぴったり重なります。模様や輪郭がはっきりした絵ほど認識しやすくなります。</p>
+  </details>
+</section>
+
+<section id="arWrap">
+  <div id="ar"></div>
+  <div class="scan" id="scan"><div class="frame"></div><p>写真全体を枠に入れてね</p></div>
+  <div class="toast" id="toast"></div>
+  <div class="bar">
+    <button class="ghost" id="stop">おわる</button>
+    <button class="gold" id="sound">音を出す</button>
+  </div>
+</section>
+
+<video id="vid" src="sample/card.mp4" playsinline muted loop crossorigin="anonymous" style="display:none"></video>
+
+<script type="module">
+import * as THREE from 'three';
+import { MindARThree } from './lib/mindar/mindar-image-three.prod.js';
+import { Compiler } from './lib/mindar/mindar-image.prod.js';
+
+const $ = s => document.querySelector(s);
+const vid = $('#vid');
+let targetSrc = 'sample/card.mind';
+let aspect = 1.5;               // 写真の 高さ/幅（見本は 2:3）
+let mind = null, plane = null, fadeTo = 0;
+
+/* 見本のプレビュー：タップで動画を試し見 */
+$('#pv').addEventListener('click', () => { const p = $('#pv'); p.classList.toggle('play'); p.classList.contains('play') ? $('#pvVid').play() : $('#pvVid').pause(); });
+
+/* 写真・動画の差し替え（写真はその場で認識用データに変換） */
+$('#fImg').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const go = $('#go'); go.disabled = true; $('#status').textContent = '写真を読み込み中…';
+  try{
+    const img = new Image(); img.src = URL.createObjectURL(f); await img.decode();
+    aspect = img.naturalHeight / img.naturalWidth; $('#pvImg').src = img.src;
+    const c = new Compiler();
+    await c.compileImageTargets([img], p => { $('#bar').style.width = p.toFixed(0) + '%'; $('#status').textContent = `写真を覚えています… ${p.toFixed(0)}%`; });
+    const buf = await c.exportData();
+    targetSrc = URL.createObjectURL(new Blob([buf]));
+    $('#status').textContent = '写真の準備ができました';
+  }catch(err){ $('#status').textContent = '写真を読み込めませんでした。別の写真で試してください'; }
+  go.disabled = false;
+});
+$('#fVid').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const url = URL.createObjectURL(f); vid.src = url; $('#pvVid').src = url;
+  $('#status').textContent = '動画を差し替えました';
+});
+
+const toast = (t, ms = 1600) => { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), ms); };
+
+async function start(){
+  $('#err').classList.remove('on');
+  /* iPhone対策：タップの中で一度再生しておくと、あとで自動再生できる */
+  try{ await vid.play(); vid.pause(); vid.currentTime = 0; }catch(e){}
+  $('#home').style.display = 'none'; $('#arWrap').classList.add('on'); $('#scan').classList.remove('hide');
+
+  mind = new MindARThree({ container: $('#ar'), imageTargetSrc: targetSrc, uiScanning: 'no', uiLoading: 'yes', filterMinCF: 0.0001, filterBeta: 0.001 });
+  const { renderer, scene, camera } = mind;
+
+  const tex = new THREE.VideoTexture(vid); tex.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0 });
+  plane = new THREE.Mesh(new THREE.PlaneGeometry(1, aspect), mat);
+  const anchor = mind.addAnchor(0);
+  anchor.group.add(plane);
+
+  anchor.onTargetFound = () => {
+    vid.play().catch(() => {});
+    fadeTo = 1; $('#scan').classList.add('hide');
+    if (navigator.vibrate) navigator.vibrate(30);
+  };
+  anchor.onTargetLost = () => { vid.pause(); fadeTo = 0; $('#scan').classList.remove('hide'); };
+
+  try{
+    await mind.start();
+  }catch(e){
+    stop(); $('#err').textContent = 'カメラを起動できませんでした。https のページで開いているか、カメラの許可を確認してください。'; $('#err').classList.add('on'); return;
+  }
+  renderer.setAnimationLoop(() => {
+    /* 見つけたときにふわっと浮かび上がる */
+    mat.opacity += (fadeTo - mat.opacity) * 0.15;
+    plane.position.z = 0.02 * mat.opacity;
+    renderer.render(scene, camera);
+  });
+}
+
+function stop(){
+  if (mind){ try{ mind.renderer.setAnimationLoop(null); mind.stop(); }catch(e){} $('#ar').innerHTML = ''; mind = null; }
+  vid.pause(); fadeTo = 0;
+  $('#arWrap').classList.remove('on'); $('#home').style.display = 'flex';
+}
+
+$('#go').addEventListener('click', start);
+$('#stop').addEventListener('click', stop);
+$('#sound').addEventListener('click', () => {
+  vid.muted = !vid.muted; $('#sound').textContent = vid.muted ? '音を出す' : '音を消す';
+  toast(vid.muted ? '音を消しました' : '音が出ます');
+});
+</script>
+</body>
+</html>
