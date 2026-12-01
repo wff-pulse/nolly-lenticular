@@ -19,17 +19,16 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 16px)}
 .top{display:flex;justify-content:space-between;align-items:center;width:100%;gap:8px}
 .day{font-weight:900;font-size:15px;background:rgba(0,0,0,.22);border-radius:999px;padding:8px 14px}
-.stage{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}
-.stage svg{width:min(420px,100%);height:auto;overflow:visible}
-#box{transform-box:fill-box;transform-origin:50% 90%}
-#box.rattle{animation:rattle .16s linear}
-@keyframes rattle{25%{transform:rotate(-9deg) translateX(-4px)}75%{transform:rotate(9deg) translateX(4px)}}
-#stick{transition:transform .9s cubic-bezier(.2,1.4,.4,1)}
-#stick.out{transform:translateY(-70px)}
+.stage{flex:1;width:100%;display:flex;align-items:center;justify-content:center;min-height:0}
+.stage svg{height:100%;max-height:72vh;width:auto;max-width:100%;overflow:visible}
+#stickNo{opacity:0;transition:opacity .4s}
+#stickNo.on{opacity:1}
+.glow{opacity:0;transition:opacity .5s}.glow.on{opacity:1}
 .nolly .dz{display:none}.nolly.dizzy .dz{display:inline}.nolly{transform-box:fill-box;transform-origin:50% 100%}.nolly.dizzy{animation:wob .5s ease-in-out infinite}@keyframes wob{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}.orbit{transform-box:fill-box;transform-origin:center;animation:spin 1.2s linear infinite}
 .nolly.dizzy .spin{animation:spin .6s linear infinite;transform-box:fill-box;transform-origin:center}
 @keyframes spin{to{transform:rotate(360deg)}}
 .hint{font-size:18px;font-weight:700;text-align:center;min-height:2.6em;margin:10px 0}
+.hint{transition:transform .35s}
 .hint small{font-size:13px;font-weight:500;opacity:.85}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(40,0,10,.78);padding:20px;z-index:10;overflow:auto}
@@ -71,20 +70,41 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <button class="ghost" id="openCol">あつめたカード</button>
   </div>
   <div class="stage">
-    <svg viewBox="0 0 420 340" aria-label="おみくじ箱とノーリー">
-      <ellipse cx="210" cy="322" rx="190" ry="14" fill="rgba(0,0,0,.25)"/>
+    <svg viewBox="-25 -62 380 540" aria-label="おみくじ箱。スマホを振ると棒が出てくる">
+      <defs>
+        <clipPath id="hole"><rect x="-60" y="-400" width="420" height="512"/></clipPath>
+        <linearGradient id="fFront" x1="0" x2="1"><stop offset="0" stop-color="#c81f33"/><stop offset=".5" stop-color="#e0384a"/><stop offset="1" stop-color="#c41c30"/></linearGradient>
+        <linearGradient id="fLid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d27a"/><stop offset="1" stop-color="#d79b2c"/></linearGradient>
+        <radialGradient id="gl"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient>
+      </defs>
+      <ellipse cx="150" cy="468" rx="120" ry="13" fill="rgba(0,0,0,.28)"/>
+      <circle class="glow" id="glow" cx="150" cy="40" r="110" fill="url(#gl)"/>
       <g id="box">
-        <rect id="stick" x="122" y="120" width="12" height="80" rx="3" fill="#f3e2b8" stroke="#a8823c"/>
-        <path d="M80 140 L176 140 L186 320 L70 320 Z" fill="#d42a3c" stroke="#7a0b1f" stroke-width="3"/>
-        <rect x="74" y="126" width="108" height="20" rx="6" fill="#e8b34a" stroke="#7a0b1f" stroke-width="3"/>
-        <circle cx="128" cy="136" r="6" fill="#3a1a0a"/>
-        <rect x="108" y="172" width="40" height="120" rx="4" fill="#fff7e8"/>
-        <text x="128" y="200" font-size="24" font-weight="900" fill="#b3122e" text-anchor="middle" style="writing-mode:vertical-rl">御神籤</text>
+        <!-- 側面と正面 -->
+        <path d="M60 112 L100 128 L100 440 L60 424 Z" fill="#9c1426"/>
+        <path d="M200 128 L240 112 L240 424 L200 440 Z" fill="#ad1a2d"/>
+        <path d="M100 128 L200 128 L200 440 L100 440 Z" fill="url(#fFront)"/>
+        <!-- 金の帯 -->
+        <g fill="#e8b34a"><path d="M60 140 L100 156 L100 170 L60 154 Z"/><path d="M100 156 L200 156 L200 170 L100 170 Z"/><path d="M200 156 L240 140 L240 154 L200 170 Z"/>
+        <path d="M60 392 L100 408 L100 422 L60 406 Z"/><path d="M100 408 L200 408 L200 422 L100 422 Z"/><path d="M200 408 L240 392 L240 406 L200 422 Z"/></g>
+        <!-- 札 -->
+        <rect x="118" y="190" width="64" height="200" rx="5" fill="#fff7e8"/>
+        <text x="150" y="272" font-size="40" font-weight="900" fill="#b3122e" text-anchor="middle" style="writing-mode:vertical-rl" font-family="Zen Maru Gothic, sans-serif">御神籤</text>
+        <text x="150" y="380" font-size="13" font-weight="900" fill="#2b1a12" text-anchor="middle" letter-spacing="1" font-family="Zen Maru Gothic, sans-serif">NOLLY</text>
+        <!-- 天板と穴 -->
+        <path d="M60 112 L100 128 L200 128 L240 112 L200 96 L100 96 Z" fill="url(#fLid)" stroke="#a8701c" stroke-width="2"/>
+        <ellipse cx="150" cy="112" rx="15" ry="6.5" fill="#2a0d05"/>
+        <!-- 棒（穴から出てくる） -->
+        <g clip-path="url(#hole)"><g id="stick" transform="translate(0 0)">
+          <rect x="141" y="113" width="18" height="230" rx="4" fill="#f3e2b8" stroke="#a8823c"/>
+          <rect x="141" y="113" width="18" height="30" rx="4" fill="#d42a3c"/>
+          <text id="stickNo" x="150" y="182" font-size="15" font-weight="900" fill="#2b1a12" text-anchor="middle" style="writing-mode:vertical-rl" font-family="Zen Maru Gothic, sans-serif"></text>
+        </g></g>
       </g>
       <g id="nollyStage" class="nolly">
-        <image href="../assets/nolly-side.webp" x="-392" y="86" width="155" height="239" transform="scale(-1 1)"/>
-        <g class="dz"><circle cx="270" cy="199" r="11" fill="#fff7e8"/><path class="spin" d="M270 199 m0 -1 a2 2 0 1 1 -2 2 a4 4 0 1 1 6 -3 a7 7 0 1 1 -11 5" fill="none" stroke="#e8602c" stroke-width="2.5"/>
-          <g class="orbit"><path d="M0 -8 L2.5 0 L0 8 L-2.5 0Z" transform="translate(296 92)" fill="#ffe28a"/><path d="M0 -8 L2.5 0 L0 8 L-2.5 0Z" transform="translate(340 100)" fill="#ffe28a"/><path d="M0 -8 L2.5 0 L0 8 L-2.5 0Z" transform="translate(318 80)" fill="#ffe28a"/></g></g>
+        <image href="../assets/nolly-side.webp" x="-354" y="326" width="96" height="148" transform="scale(-1 1)"/>
+        <g class="dz"><circle cx="276" cy="394" r="7" fill="#fff7e8"/><path class="spin" d="M276 394 m0 -1 a1.5 1.5 0 1 1 -1.5 1.5 a3 3 0 1 1 4.5 -2 a5 5 0 1 1 -8 3.5" fill="none" stroke="#e8602c" stroke-width="2"/>
+          <g class="orbit"><path d="M0 -7 L2 0 L0 7 L-2 0Z" transform="translate(290 322)" fill="#ffe28a"/><path d="M0 -7 L2 0 L0 7 L-2 0Z" transform="translate(332 330)" fill="#ffe28a"/><path d="M0 -7 L2 0 L0 7 L-2 0Z" transform="translate(312 310)" fill="#ffe28a"/></g></g>
       </g>
     </svg>
   </div>
@@ -165,7 +185,7 @@ const nolly = $('#nollyStage');
 
 function render(){
   $('#day').textContent = `${S.day}日目（参加${S.count}回）`;
-  $('#stick').classList.remove('out'); nolly.classList.remove('dizzy'); shakes = 0; recent = [];
+  resetStick(); nolly.classList.remove('dizzy'); shakes = 0; recent = [];
   if (S.lastDay === S.day){ active = false; $('#hint').innerHTML = 'きょうの おみくじは引いたよ<br>また あした！'; $('#start').textContent = 'きょうのカードを見る'; }
   else { active = false; $('#hint').innerHTML = S.kinen ? 'スマホを振って<br>おみくじを引こう' : 'ノーリーから<br>お年賀が届いています'; $('#start').textContent = S.kinen ? 'おみくじを引く' : 'お年賀をあける'; }
   $('#start').hidden = false;
@@ -197,7 +217,8 @@ $('#start').addEventListener('click', async () => {
   if (S.lastDay === S.day){ const t = S.today; open(cardHTML(findCard(t.id), t.rank, t.rank === '大吉' ? 'gold' : '') + `<button class="gold" data-close>とじる</button>`); return; }
   if (!S.kinen) return otoshidamaKinen();
   active = true; $('#start').hidden = true;
-  $('#hint').innerHTML = 'スマホをしっかり持って<br>シャカシャカ振ってね';
+  calibrate();
+  setHint('本物のおみくじ箱みたいに<br>スマホを逆さにして 振ってね');
   watchSensor(status);
 });
 
@@ -222,23 +243,101 @@ function otoshidamaKinen(){
   });
 }
 
-/* 振る */
-function shake(){
-  if (!active) return;
-  shakes++; const now = Date.now(); recent = recent.filter(t => now - t < 2500); recent.push(now);
-  const box = $('#box'); box.classList.remove('rattle'); void box.getBBox(); box.classList.add('rattle');
-  rattle(); if (navigator.vibrate) navigator.vibrate(20);
-  if (recent.length >= 10 && !nolly.classList.contains('dizzy')){
-    nolly.classList.add('dizzy'); $('#hint').innerHTML = 'ふりすぎ〜<br>ノーリーの目がまわっちゃった';
-    clearTimeout(dizzyT); dizzyT = setTimeout(() => nolly.classList.remove('dizzy'), 2600);
-  } else if (!nolly.classList.contains('dizzy')) $('#hint').innerHTML = shakes < 3 ? 'シャカシャカ…<br>もうすこし' : 'シャカシャカ…<br>手を止めると棒が出るよ';
-  clearTimeout(quiet); if (shakes >= 3) quiet = setTimeout(draw, 700);
+/* ===== 箱と棒の動き：本物のおみくじ箱と同じ ===== */
+/*  画面の上側にある穴は、スマホを逆さにすると下を向く。
+    逆さ → 棒が重さで穴から出てくる（振るとさらに出る）
+    元に戻す → 棒が箱の中へ引っ込む
+    棒が最後まで出きったら「抜けた」として番号と運勢を出す */
+const SETTINGS = {
+  needShake: true,     // true：逆さにしただけでは途中（stuckAt）で止まり、振ると最後まで出る
+  stuckAt: 0.62,       // 振らずに出てくる上限（0〜1）
+  slide: 0.0045,       // 傾きで棒がすべる速さ
+  shakePush: 0.11      // 逆さで1回振ったときに押し出される量
+};
+const stickEl = $('#stick'), boxEl = $('#box'), hintEl = $('#hint');
+let sPos = 0, sVel = 0, down = 0, upSign = 1, gNow = null, pushing = 0;
+let bx = 0, by = 0, bvx = 0, bvy = 0, tx = 0, ty = 0, rot = 0, rotT = 0;
+let popped = false, waitUpright = false, pending = null, flipped = false, lastHint = '';
+const KANJI = ['一','二','三','四','五','六','七','八','九','十'];
+const toKanji = n => n <= 10 ? KANJI[n - 1] : (n < 20 ? '十' + KANJI[n - 11] : KANJI[Math.floor(n / 10) - 1] + '十' + (n % 10 ? KANJI[n % 10 - 1] : ''));
+function setHint(t){ if (t !== lastHint){ hintEl.innerHTML = t; lastHint = t; } }
+function resetStick(){ sPos = 0; sVel = 0; popped = false; waitUpright = false; pending = null; lastHint = ''; $('#stickNo').classList.remove('on'); $('#glow').classList.remove('on'); }
+
+/* スマホの「上下」の向きを合わせる（機種によってセンサーの符号が逆のため） */
+function calibrate(){
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  upSign = ios ? -1 : 1;
+  if (gNow && Math.abs(gNow.y) > 3) upSign = Math.sign(gNow.y);   // 「はじめる」を押した時は画面を見ている＝上向き
 }
-function draw(){
-  active = false; const {rank, card} = judge();
+
+function loop(){
+  if (!popped){
+    sVel += (down - 0.25) * SETTINGS.slide;            // 少し傾けた程度では動かない
+    if (SETTINGS.needShake && sPos > SETTINGS.stuckAt && sVel > 0 && !pushing) sVel *= 0.3;   // 途中で引っかかる
+  } else {
+    sVel += (1.12 - sPos) * 0.1;
+  }
+  sVel *= 0.86; sPos += sVel;
+  if (sPos < 0){ sPos = 0; sVel = 0; }
+  if (!popped && sPos >= 1 && active) pop();
+  pushing = Math.max(0, pushing - 1);
+
+  bvx += (tx - bx) * 0.22; bvx *= 0.68; bx += bvx; bvy += (ty - by) * 0.22; bvy *= 0.68; by += bvy;
+  tx *= 0.86; ty *= 0.86; rotT *= 0.9; rot += (rotT - rot) * 0.2;
+  boxEl.setAttribute('transform', `translate(${bx.toFixed(2)} ${by.toFixed(2)}) rotate(${rot.toFixed(2)} 150 440)`);
+  stickEl.setAttribute('transform', `translate(0 ${(-Math.min(sPos, 1.12) * 160).toFixed(2)})`);
+
+  /* 逆さのときは文字も逆さにして読めるように */
+  const f = down > 0.45;
+  if (f !== flipped){ flipped = f; hintEl.style.transform = f ? 'rotate(180deg)' : ''; }
+  if (active && !popped && !nolly.classList.contains('dizzy')){
+    if (down > 0.45) setHint(sPos < 0.15 ? 'そのまま シャカシャカ振って！' : sPos < SETTINGS.stuckAt - .05 ? '棒が出てきた！' : 'ひっかかってる…<br>もっと振って！');
+    else if (sPos > 0.08) setHint('あっ 棒がもどっちゃう！<br>逆さにして振ってね');
+    else setHint('本物のおみくじ箱みたいに<br>スマホを逆さにして 振ってね');
+  }
+  if (waitUpright && down < -0.2) showResult();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* センサー値ごとの揺れ */
+function jiggle(ax, ay, a){
+  const c = (v, m) => Math.max(-m, Math.min(m, v));
+  tx = c(-ax * 2.2, 26); ty = c(ay * 2.2, 22); rotT = c(-ax * 0.9, 11);
+  if (active && !popped && down > 0.25) sVel += Math.min(a, 30) * 0.0006 * down;   // 揺れると少し浮く
+}
+
+/* しっかり振った1回 */
+function shake(a = 20){
+  if (!active || popped) return;
+  shakes++; const now = Date.now(); recent = recent.filter(t => now - t < 2500); recent.push(now);
+  rattle(); if (navigator.vibrate) navigator.vibrate(18);
+  if (down > 0.25){ sVel += SETTINGS.shakePush * down * (1 + Math.min(Math.max(a - SHAKE_LINEAR, 0), 20) * 0.03) * 0.25; pushing = 12; }
+  if (recent.length >= 14 && !nolly.classList.contains('dizzy')){
+    nolly.classList.add('dizzy'); setHint('ふりすぎ〜<br>ノーリーの目がまわっちゃった');
+    clearTimeout(dizzyT); dizzyT = setTimeout(() => { nolly.classList.remove('dizzy'); lastHint = ''; }, 2600);
+  }
+}
+
+/* 棒が抜けた */
+function pop(){
+  popped = true; active = false;
+  const {rank, card} = judge();
+  const no = 1 + Math.floor(Math.random() * 50);
+  pending = {rank, card};
   $('#day').textContent = `${S.day}日目（参加${S.count}回）`;
-  $('#stick').classList.add('out'); $('#hint').innerHTML = '…でた！';
-  setTimeout(() => result(rank, card), 1000);
+  $('#stickNo').textContent = toKanji(no) + '番'; $('#stickNo').classList.add('on');
+  if (rank === '大吉') $('#glow').classList.add('on');
+  chime(false); if (navigator.vibrate) navigator.vibrate([40, 60, 40]);
+  setHint(`ぬけた！ ${toKanji(no)}番<br>スマホを元にもどしてね`);
+  waitUpright = true;
+  setTimeout(() => { if (waitUpright) showResult(); }, 8000);   // 戻さなくても8秒で表示
+}
+function showResult(){
+  if (!waitUpright || !pending) return;
+  waitUpright = false; const {rank, card} = pending;
+  setHint(`…でた！<br>${$('#stickNo').textContent}`);
+  setTimeout(() => result(rank, card), 900);
 }
 function result(rank, card){
   const big = rank === '大吉'; chime(big);
@@ -259,22 +358,30 @@ function result(rank, card){
 }
 
 /* 振る動きの検知 */
-/* スマホ本体を振ったときの加速度で判定する（画面のタップでは振れない） */
-let lastMag = null, lastShake = 0;
+/* スマホ本体の動き：向き（重力）で棒が出入りし、振ると押し出される */
+let lastMag = null, lastG = null, lastShake = 0;
 const SHAKE_LINEAR = 14;   // 重力を除いた加速度（m/s²）がこれを超えたら1回
 const SHAKE_DELTA = 12;    // 重力込みの値しか取れない機種用：前回との差
 window.addEventListener('devicemotion', e => {
   const lin = e.acceleration, g = e.accelerationIncludingGravity;
   if ((lin && lin.x != null) || (g && g.x != null)) sensorSeen = true;
-  const now = Date.now(); if (now - lastShake < 170) return;
+  if (g && g.y != null){
+    gNow = {x:g.x, y:g.y, z:g.z};
+    const up = Math.max(-1, Math.min(1, (g.y * upSign) / 9.81));   // +1 まっすぐ / -1 逆さ
+    down += (-up - down) * 0.25;
+  }
+  const now = Date.now(), ready = now - lastShake > 170;
   if (lin && lin.x != null){
-    if (Math.hypot(lin.x, lin.y, lin.z) > SHAKE_LINEAR){ lastShake = now; shake(); }
+    const a = Math.hypot(lin.x, lin.y, lin.z);
+    jiggle(lin.x, lin.y, a);
+    if (ready && a > SHAKE_LINEAR){ lastShake = now; shake(a); }
     return;
   }
   if (!g || g.x == null) return;
-  const m = Math.hypot(g.x, g.y, g.z);
-  if (lastMag !== null && Math.abs(m - lastMag) > SHAKE_DELTA){ lastShake = now; shake(); }
-  lastMag = m;
+  const m = Math.hypot(g.x, g.y, g.z), d = lastMag === null ? 0 : Math.abs(m - lastMag);
+  jiggle((g.x - (lastG ? lastG.x : g.x)) * 1.4, (g.y - (lastG ? lastG.y : g.y)) * 1.4, d * 1.4);
+  if (ready && d > SHAKE_DELTA){ lastShake = now; shake(SHAKE_LINEAR + d); }
+  lastMag = m; lastG = {x:g.x, y:g.y};
 });
 
 /* コレクション */
