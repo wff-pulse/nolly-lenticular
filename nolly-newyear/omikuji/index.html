@@ -18,13 +18,21 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .ghost{background:rgba(255,255,255,.14);color:var(--cream)}
 .app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 16px)}
 .top{display:flex;justify-content:space-between;align-items:center;width:100%;gap:8px}
-.day{font-weight:900;font-size:15px;background:rgba(0,0,0,.22);border-radius:999px;padding:8px 14px}
-.stage{flex:1;width:100%;display:flex;align-items:center;justify-content:center;min-height:0}
-.stage svg{height:100%;max-height:72vh;width:auto;max-width:100%;overflow:visible}
+.top button{white-space:nowrap;flex:none}
+.day{font-weight:900;font-size:14px;background:rgba(0,0,0,.22);border-radius:999px;padding:8px 14px}
+.stage{position:fixed;inset:0;z-index:0;background:#f3e6cf;overflow:hidden}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.app>*{position:relative;z-index:1}
+.app>.stage{position:fixed;inset:0;z-index:0}
+.app .hint{margin-top:auto}
+.hint{color:#7a0b1f;text-shadow:0 0 6px #fff7e8,0 0 14px #fff7e8;background:rgba(255,247,232,.75);border-radius:16px;padding:6px 16px}
+.day{background:rgba(122,11,31,.85)!important;color:#fff7e8}
+.top .ghost{background:rgba(122,11,31,.85);color:#fff7e8}
+.debug button{background:rgba(122,11,31,.8)!important}
 #stickNo{opacity:0;transition:opacity .4s}
 #stickNo.on{opacity:1}
 .glow{opacity:0;transition:opacity .5s}.glow.on{opacity:1}
-.nolly .dz{display:none}.nolly.dizzy .dz{display:inline}.nolly{transform-box:fill-box;transform-origin:50% 100%}.nolly.dizzy{animation:wob .5s ease-in-out infinite}@keyframes wob{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}.orbit{transform-box:fill-box;transform-origin:center;animation:spin 1.2s linear infinite}
+.nolly .dz{display:none}.nolly.dizzy .dz{display:inline}.orbit{transform-box:fill-box;transform-origin:center;animation:spin 1.2s linear infinite}
 .nolly.dizzy .spin{animation:spin .6s linear infinite;transform-box:fill-box;transform-origin:center}
 @keyframes spin{to{transform:rotate(360deg)}}
 .hint{font-size:18px;font-weight:700;text-align:center;min-height:2.6em;margin:10px 0}
@@ -38,8 +46,24 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 /* カード（2:3） */
 .card{position:relative;width:min(260px,68vw);aspect-ratio:2/3;border-radius:16px;overflow:hidden;color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.35);animation:pop .5s cubic-bezier(.2,1.5,.4,1)}
 .card .sky{position:absolute;inset:0}
+.card img.art{left:0;top:0;bottom:auto;width:100%;height:100%;object-fit:cover;transform:none;filter:none}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.pair .card{width:100%}.pair .cap{font-size:14px}
+.rankBig{font-size:54px;font-weight:900;letter-spacing:.15em;color:#fff;-webkit-text-stroke:2px #9e1028;paint-order:stroke fill;line-height:1}.rankBig.kin{color:#ffe28a}
+.card.rare{border-radius:18px;box-shadow:0 0 0 3px #ffe9a8,0 0 40px 10px rgba(255,214,102,.85),0 0 90px 20px rgba(255,170,220,.35)}
+.card.rare::after{content:"";position:absolute;top:0;bottom:0;left:-100%;width:300%;pointer-events:none;mix-blend-mode:screen;
+  background:linear-gradient(110deg,transparent 38%,rgba(255,236,170,.55) 45%,rgba(170,225,255,.5) 50%,rgba(255,170,225,.5) 55%,transparent 62%);
+  transform:translateX(var(--tilt,0px));animation:holo 3.2s ease-in-out infinite}
+@keyframes holo{0%{left:-140%}60%,100%{left:40%}}
+.card.rare.mini{box-shadow:0 0 0 2px #ffe9a8,0 0 14px 3px rgba(255,214,102,.8)}
+.rareTag{position:absolute;top:10px;left:10px;z-index:2;background:linear-gradient(135deg,#fff3c4,#e8b34a);color:#7a0b1f;font-weight:900;font-size:13px;padding:3px 10px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.tw{position:absolute;z-index:2;width:22px;height:22px;background:#fff8dc;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 6px #ffe08a);animation:tw 1.8s ease-in-out infinite;opacity:0}
+.t1{top:14%;right:12%}.t2{top:46%;left:8%;animation-delay:.6s;width:16px;height:16px}.t3{bottom:12%;right:20%;animation-delay:1.2s;width:18px;height:18px}
+@keyframes tw{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+.cardwrap{display:flex;flex-direction:column;align-items:center;gap:8px}
+.cap{text-align:center;font-weight:900;font-size:17px}.cap small{display:block;font-size:12px;font-weight:500;opacity:.8}
 .card img{position:absolute;left:50%;bottom:15%;width:62%;transform:translateX(-50%);filter:drop-shadow(0 6px 8px rgba(0,0,0,.3))}
-.card .rank{position:absolute;top:0;left:0;right:0;height:25%;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900;color:#fff;text-shadow:0 2px 0 var(--red),0 0 14px rgba(0,0,0,.35);letter-spacing:.12em}
+.card .rank{position:absolute;top:0;left:0;right:0;height:25%;display:flex;align-items:center;justify-content:center;font-size:48px;font-weight:900;color:#fff;-webkit-text-stroke:2px #9e1028;paint-order:stroke fill;text-shadow:0 3px 0 #7a0b1f,0 0 16px rgba(0,0,0,.35);letter-spacing:.12em}
 .card .name{position:absolute;left:0;right:0;bottom:0;padding:10px;background:rgba(255,247,232,.92);text-align:center;font-weight:900;font-size:15px}
 .card .name small{display:block;font-weight:500;font-size:11px;opacity:.7}
 .card.gold{box-shadow:0 0 0 4px #fff3c4,0 0 60px 12px rgba(255,214,102,.9)}
@@ -66,45 +90,36 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <body>
 <main class="app">
   <div class="top">
-    <span class="day" id="day">1日目</span>
+    <span class="day" id="day">1月1日・元日（0/7）</span>
     <button class="ghost" id="openCol">あつめたカード</button>
   </div>
   <div class="stage">
-    <svg viewBox="-25 -62 380 540" aria-label="おみくじ箱。スマホを振ると棒が出てくる">
+    <svg viewBox="0 0 941 1672" preserveAspectRatio="xMidYMid slice" aria-label="ノーリーのおみくじ箱。スマホを逆さにして振ると棒が出てくる">
       <defs>
-        <clipPath id="hole"><rect x="-60" y="-400" width="420" height="512"/></clipPath>
-        <linearGradient id="fFront" x1="0" x2="1"><stop offset="0" stop-color="#c81f33"/><stop offset=".5" stop-color="#e0384a"/><stop offset="1" stop-color="#c41c30"/></linearGradient>
-        <linearGradient id="fLid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d27a"/><stop offset="1" stop-color="#d79b2c"/></linearGradient>
+        <clipPath id="hole"><rect x="0" y="-600" width="941" height="1116"/></clipPath>
+        <clipPath id="lip"><path d="M430 513 A40 13 0 0 0 510 513 L505 514 A35 10 0 0 1 435 514 Z" clip-rule="evenodd"/></clipPath>
+        <linearGradient id="wood" x1="0" x2="1"><stop offset="0" stop-color="#f6c98a"/><stop offset=".35" stop-color="#e9ad62"/><stop offset="1" stop-color="#c98a3e"/></linearGradient>
         <radialGradient id="gl"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient>
       </defs>
-      <ellipse cx="150" cy="468" rx="120" ry="13" fill="rgba(0,0,0,.28)"/>
-      <circle class="glow" id="glow" cx="150" cy="40" r="110" fill="url(#gl)"/>
       <g id="box">
-        <!-- 側面と正面 -->
-        <path d="M60 112 L100 128 L100 440 L60 424 Z" fill="#9c1426"/>
-        <path d="M200 128 L240 112 L240 424 L200 440 Z" fill="#ad1a2d"/>
-        <path d="M100 128 L200 128 L200 440 L100 440 Z" fill="url(#fFront)"/>
-        <!-- 金の帯 -->
-        <g fill="#e8b34a"><path d="M60 140 L100 156 L100 170 L60 154 Z"/><path d="M100 156 L200 156 L200 170 L100 170 Z"/><path d="M200 156 L240 140 L240 154 L200 170 Z"/>
-        <path d="M60 392 L100 408 L100 422 L60 406 Z"/><path d="M100 408 L200 408 L200 422 L100 422 Z"/><path d="M200 408 L240 392 L240 406 L200 422 Z"/></g>
-        <!-- 札 -->
-        <rect x="118" y="190" width="64" height="200" rx="5" fill="#fff7e8"/>
-        <text x="150" y="272" font-size="40" font-weight="900" fill="#b3122e" text-anchor="middle" style="writing-mode:vertical-rl" font-family="Zen Maru Gothic, sans-serif">御神籤</text>
-        <text x="150" y="380" font-size="13" font-weight="900" fill="#2b1a12" text-anchor="middle" letter-spacing="1" font-family="Zen Maru Gothic, sans-serif">NOLLY</text>
-        <!-- 天板と穴 -->
-        <path d="M60 112 L100 128 L200 128 L240 112 L200 96 L100 96 Z" fill="url(#fLid)" stroke="#a8701c" stroke-width="2"/>
-        <ellipse cx="150" cy="112" rx="15" ry="6.5" fill="#2a0d05"/>
+        <image href="../assets/omikuji-box.webp" x="0" y="0" width="941" height="1672"/>
+        <circle class="glow" id="glow" cx="470" cy="230" r="230" fill="url(#gl)"/>
         <!-- 棒（穴から出てくる） -->
         <g clip-path="url(#hole)"><g id="stick" transform="translate(0 0)">
-          <rect x="141" y="113" width="18" height="230" rx="4" fill="#f3e2b8" stroke="#a8823c"/>
-          <rect x="141" y="113" width="18" height="30" rx="4" fill="#d42a3c"/>
-          <text id="stickNo" x="150" y="182" font-size="15" font-weight="900" fill="#2b1a12" text-anchor="middle" style="writing-mode:vertical-rl" font-family="Zen Maru Gothic, sans-serif"></text>
+          <rect x="453" y="508" width="34" height="320" rx="6" fill="url(#wood)" stroke="#b07434" stroke-width="1.5"/>
+          <rect x="456" y="512" width="6" height="312" rx="3" fill="#fff" opacity=".28"/>
+          <text id="stickNo" x="470" y="600" font-size="24" font-weight="900" fill="#7a0b1f" text-anchor="middle" style="writing-mode:vertical-rl" font-family="Zen Maru Gothic, sans-serif"></text>
         </g></g>
-      </g>
-      <g id="nollyStage" class="nolly">
-        <image href="../assets/nolly-side.webp" x="-354" y="326" width="96" height="148" transform="scale(-1 1)"/>
-        <g class="dz"><circle cx="276" cy="394" r="7" fill="#fff7e8"/><path class="spin" d="M276 394 m0 -1 a1.5 1.5 0 1 1 -1.5 1.5 a3 3 0 1 1 4.5 -2 a5 5 0 1 1 -8 3.5" fill="none" stroke="#e8602c" stroke-width="2"/>
-          <g class="orbit"><path d="M0 -7 L2 0 L0 7 L-2 0Z" transform="translate(290 322)" fill="#ffe28a"/><path d="M0 -7 L2 0 L0 7 L-2 0Z" transform="translate(332 330)" fill="#ffe28a"/><path d="M0 -7 L2 0 L0 7 L-2 0Z" transform="translate(312 310)" fill="#ffe28a"/></g></g>
+        <!-- 穴の手前のふち（棒の根元を隠す） -->
+        <image href="../assets/omikuji-box.webp" x="0" y="0" width="941" height="1672" clip-path="url(#lip)"/>
+        <!-- 振りすぎたときの目回し（箱の絵のノーリーの目の上） -->
+        <g id="nollyStage" class="nolly">
+          <g class="dz">
+            <circle cx="398" cy="969" r="31" fill="#fff7e8"/><path class="spin" d="M398 969 m0 -3 a4 4 0 1 1 -4 4 a8 8 0 1 1 12 -6 a14 14 0 1 1 -21 9 a20 20 0 1 1 30 -12" fill="none" stroke="#e8602c" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="536" cy="969" r="31" fill="#fff7e8"/><path class="spin" d="M536 969 m0 -3 a4 4 0 1 1 -4 4 a8 8 0 1 1 12 -6 a14 14 0 1 1 -21 9 a20 20 0 1 1 30 -12" fill="none" stroke="#e8602c" stroke-width="5" stroke-linecap="round"/>
+            <g class="orbit"><path d="M0 -18 L5 0 L0 18 L-5 0Z" transform="translate(420 800)" fill="#ffe28a"/><path d="M0 -18 L5 0 L0 18 L-5 0Z" transform="translate(520 790)" fill="#ffe28a"/><path d="M0 -18 L5 0 L0 18 L-5 0Z" transform="translate(470 760)" fill="#ffe28a"/></g>
+          </g>
+        </g>
       </g>
     </svg>
   </div>
@@ -127,48 +142,64 @@ const NOLLY_URL = '../assets/nolly-front.webp';
 
 /* ===== カード定義（本番の絵ができたら img を差し替え） ===== */
 const OUT = [
-  {id:'hinode',    name:'初日の出',     pose:'香箱座り',   sky:'linear-gradient(#4b2a7a,#ff9a4d 70%,#ffd27a)'},
-  {id:'hatsumode', name:'初詣',         pose:'おすわり',   sky:'linear-gradient(#2f6fc4,#a8d8ff)'},
-  {id:'musubi',    name:'おみくじ結び', pose:'へそ天',     sky:'linear-gradient(#f2b76f,#fff1d6)'},
-  {id:'tako',      name:'凧あげ',       pose:'のびのび',   sky:'linear-gradient(#1f84dc,#d9f0ff)'},
-  {id:'hane',      name:'羽根つき',     pose:'目隠し',     sky:'linear-gradient(#e08f2b,#ffe3a3)'},
-  {id:'kadomatsu', name:'門松と雪',     pose:'まんまる',   sky:'linear-gradient(#2e325c,#b8a3c9)'}
+  {id:'hinode', img:'../assets/cards/hinode.webp',    name:'初日の出',     pose:'香箱座り',   sky:'linear-gradient(#4b2a7a,#ff9a4d 70%,#ffd27a)'},
+  {id:'hatsumode', img:'../assets/cards/hatsumode.webp', name:'初詣',         pose:'おすわり',   sky:'linear-gradient(#2f6fc4,#a8d8ff)'},
+  {id:'musubi', img:'../assets/cards/musubi.webp',    name:'おみくじ結び', pose:'へそ天',     sky:'linear-gradient(#f2b76f,#fff1d6)'},
+  {id:'tako', img:'../assets/cards/tako.webp',      name:'凧あげ',       pose:'のびのび',   sky:'linear-gradient(#1f84dc,#d9f0ff)'},
+  {id:'hane', img:'../assets/cards/hane.webp',      name:'羽根つき',     pose:'目隠し',     sky:'linear-gradient(#e08f2b,#ffe3a3)'},
+  {id:'kadomatsu', img:'../assets/cards/kadomatsu.webp', name:'門松と雪',     pose:'まんまる',   sky:'linear-gradient(#2e325c,#b8a3c9)'}
 ];
 const RARE = [
-  {id:'kotatsu', name:'こたつ',     pose:'横向き寝',       sky:'linear-gradient(#5a2b1a,#e8a15a)'},
-  {id:'zoni',    name:'お雑煮',     pose:'半目でウトウト', sky:'linear-gradient(#6b3b2a,#f3d2a2)'},
-  {id:'otoshi',  name:'お年玉袋',   pose:'へそ天',         sky:'linear-gradient(#7a1a3a,#ffb3c6)'}
+  {id:'kotatsu', img:'../assets/cards/kotatsu.webp', name:'こたつ',     pose:'横向き寝',       sky:'linear-gradient(#5a2b1a,#e8a15a)'},
+  {id:'zoni', img:'../assets/cards/zoni.webp',    name:'お雑煮',     pose:'お雑煮を見つめる', sky:'linear-gradient(#6b3b2a,#f3d2a2)'},
+  {id:'otoshi', img:'../assets/cards/otoshi.webp',  name:'お年玉袋',   pose:'へそ天',         sky:'linear-gradient(#7a1a3a,#ffb3c6)'}
 ];
-const KINEN = {id:'kinen', name:'正月記念 2027', pose:'あご乗せ寝（子羊と）', sky:'linear-gradient(#c8902a,#ffe9a8)'};
-const LAST_DAY = 7;
+const KINEN = {id:'kinen', img:'../assets/cards/kinen.webp', name:'正月記念 2027', pose:'あご乗せ寝（子羊と）', sky:'linear-gradient(#c8902a,#ffe9a8)'};
+/* 期間：三が日（1/1〜1/3）の3日間限定。1日1回引くと外のカードが2枚もらえる。
+   見逃した日の分は 1/4〜1/7（七草）まで後から受け取れる */
+const DRAW_DAYS = 3, CATCHUP_END = 7;
+const PAIRS = {1:['hinode','hatsumode'], 2:['musubi','tako'], 3:['hane','kadomatsu']};   // 元日は朝、2日は昼、3日は夕方
+const DAY_NAME = {1:'元日', 7:'七草'};
+const claimedN = () => S.claimed.length;
+const dayLabel = () => S.day > CATCHUP_END ? 'お正月イベント 終了' : `1月${S.day}日${DAY_NAME[S.day] ? '・' + DAY_NAME[S.day] : ''}${S.day > DRAW_DAYS ? ' 見逃し分' : ''}（${claimedN()}/3）`;
+/* いま引ける日（三が日はその日、4日以降はまだ受け取っていない一番古い日） */
+function targetDay(){
+  if (S.day <= DRAW_DAYS) return S.claimed.includes(S.day) ? null : S.day;
+  if (S.day <= CATCHUP_END) return [1,2,3].find(d => !S.claimed.includes(d)) ?? null;
+  return null;
+}
 const MSG = {'大吉':'ことしは さいこうの いちねん','中吉':'たのしい であいが まってるよ','吉':'のんびり すすめば だいじょうぶ','小吉':'ちいさな しあわせ みつけよう'};
 
 /* ===== 保存（本番は PULSE アカウント側で管理） ===== */
 const KEY = 'nolly-omikuji-2027';
-const fresh = () => ({day:1, count:0, daikichiAt:2 + Math.floor(Math.random() * 3), daikichiDone:false, owned:[], rare:null, kinen:false, lastDay:0, today:null});
-let S; try{ S = JSON.parse(localStorage.getItem(KEY)) || fresh(); }catch(e){ S = fresh(); }
+const fresh = () => ({v:3, day:1, count:0, daikichiAt:2 + Math.floor(Math.random() * 2), daikichiDone:false, owned:[], claimed:[], rare:null, kinen:false, today:null});
+let S; try{ S = JSON.parse(localStorage.getItem(KEY)); }catch(e){} if (!S || S.v !== 3) S = fresh();
 const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} };
 
 /* ===== 判定ルール ===== */
+/* 1回目：中吉以上／大吉：参加2回目か3回目で1人1回（3回目までに出ていなければ3回目で必ず） */
 function judge(){
-  S.count++;
-  const daikichi = !S.daikichiDone && (S.count >= S.daikichiAt || S.day >= LAST_DAY);
-  let rank, card;
-  if (daikichi){
-    rank = '大吉'; S.daikichiDone = true;
-    card = RARE[Math.floor(Math.random() * RARE.length)]; S.rare = card.id;
-  } else {
-    if (S.count === 1) rank = '中吉';
-    else { const r = Math.random() * 90; rank = r < 30 ? '中吉' : r < 65 ? '吉' : '小吉'; }
-    const left = OUT.filter(c => !S.owned.includes(c.id));
-    card = (left.length ? left : OUT)[Math.floor(Math.random() * (left.length || OUT.length))];
-    if (!S.owned.includes(card.id)) S.owned.push(card.id);
-  }
-  S.lastDay = S.day; S.today = {rank, id:card.id}; save();
-  return {rank, card};
+  const d = targetDay(); if (!d) return null;
+  S.count++; S.claimed.push(d);
+  const cards = PAIRS[d].map(findCard);
+  cards.forEach(c => { if (!S.owned.includes(c.id)) S.owned.push(c.id); });
+  const daikichi = !S.daikichiDone && (S.count >= S.daikichiAt || claimedN() >= 3);
+  let rank, rare = null;
+  if (daikichi){ rank = '大吉'; S.daikichiDone = true; rare = RARE[Math.floor(Math.random() * RARE.length)]; S.rare = rare.id; }
+  else if (S.count === 1) rank = '中吉';
+  else { const r = Math.random() * 90; rank = r < 30 ? '中吉' : r < 65 ? '吉' : '小吉'; }
+  S.today = {day:S.day, rank, ids:PAIRS[d], rare: rare && rare.id, forDay:d}; save();
+  return {rank, cards, rare, forDay:d};
 }
 const findCard = id => [...OUT, ...RARE, KINEN].find(c => c.id === id);
-const cardHTML = (c, rank, cls='') => `<div class="card ${cls}"><div class="sky" style="background:${c.sky}"></div><img src="${NOLLY_URL}" alt=""><div class="rank">${rank || ''}</div><div class="name">${c.name}<small>${c.pose}（仮）</small></div></div>`;
+const cardHTML = (c, rank, cls='') => {
+  if (RARE.includes(c)) cls += ' rare';
+  const mini = cls.includes('mini');
+  if (c.img && !mini) return `<div class="cardwrap"><div class="card ${cls}"><img class="art" src="${c.img}" alt="${c.name}"><div class="rank">${rank || ''}</div>${RARE.includes(c) ? '<span class="rareTag">レア</span><i class="tw t1"></i><i class="tw t2"></i><i class="tw t3"></i>' : ''}</div><p class="cap">${c.name}<small>${c.pose}</small></p></div>`;
+  return `<div class="card ${cls}">${c.img ? `<img class="art" src="${c.img}" alt="${c.name}">` : `<div class="sky" style="background:${c.sky}"></div><img src="${NOLLY_URL}" alt="">`}<div class="rank">${rank || ''}</div><div class="name">${c.name}<small>${c.pose}${c.img ? '' : '（仮）'}</small></div></div>`;
+};
+
+const pairHTML = (cards, rank) => `<div class="pair">${cards.map(c => cardHTML(c, rank, rank === '大吉' ? 'gold' : '')).join('')}</div>`;
 
 /* ===== 効果音 ===== */
 let ac;
@@ -184,11 +215,17 @@ let active = false, shakes = 0, recent = [], quiet, dizzyT;
 const nolly = $('#nollyStage');
 
 function render(){
-  $('#day').textContent = `${S.day}日目（参加${S.count}回）`;
-  resetStick(); nolly.classList.remove('dizzy'); shakes = 0; recent = [];
-  if (S.lastDay === S.day){ active = false; $('#hint').innerHTML = 'きょうの おみくじは引いたよ<br>また あした！'; $('#start').textContent = 'きょうのカードを見る'; }
-  else { active = false; $('#hint').innerHTML = S.kinen ? 'スマホを振って<br>おみくじを引こう' : 'ノーリーから<br>お年賀が届いています'; $('#start').textContent = S.kinen ? 'おみくじを引く' : 'お年賀をあける'; }
-  $('#start').hidden = false;
+  $('#day').textContent = dayLabel();
+  resetStick(); nolly.classList.remove('dizzy'); shakes = 0; recent = []; active = false;
+  const t = targetDay(), b = $('#start'); b.hidden = false;
+  if (S.day > CATCHUP_END){ setHint('お正月イベントは おわりました<br><small>あつめたカードは いつでも見られるよ</small>'); b.hidden = true; return; }
+  if (!S.kinen){ setHint('ノーリーから<br>お年賀が届いています<br><small>三が日（1/1〜1/3）限定 毎日カードが2枚もらえるよ</small>'); b.textContent = 'お年賀をあける'; return; }
+  if (t){
+    setHint(S.day > DRAW_DAYS ? `見逃した 1月${t}日の分を<br>受け取れるよ<small>七草（1/7）まで</small>` : 'スマホを振って<br>おみくじを引こう');
+    b.textContent = S.day > DRAW_DAYS ? `1月${t}日の分を引く` : 'おみくじを引く'; return;
+  }
+  if (S.today && S.today.day === S.day){ setHint(claimedN() >= 3 ? 'ぜんぶ そろったよ！<br><small>あつめたカードを見てね</small>' : 'きょうの おみくじは引いたよ<br>また あした！'); b.textContent = 'きょうのカードを見る'; return; }
+  setHint(claimedN() >= 3 ? 'ぜんぶ そろったよ！<br><small>あつめたカードを見てね</small>' : 'また あした！'); b.hidden = true;
 }
 
 async function askMotion(){
@@ -213,11 +250,12 @@ function watchSensor(status){
 }
 
 $('#start').addEventListener('click', async () => {
+  const g0 = gNow;                       // 押した瞬間の向きを覚えておく
   const status = await askMotion();
-  if (S.lastDay === S.day){ const t = S.today; open(cardHTML(findCard(t.id), t.rank, t.rank === '大吉' ? 'gold' : '') + `<button class="gold" data-close>とじる</button>`); return; }
+  if (!targetDay() && S.kinen){ const t = S.today; if (t) open(`<p class="title">1月${t.forDay}日の カード</p>` + pairHTML(t.ids.map(findCard), t.rank) + (t.rare ? cardHTML(findCard(t.rare), '', 'gold') : '') + `<button class="gold" data-close>とじる</button>`); return; }
   if (!S.kinen) return otoshidamaKinen();
   active = true; $('#start').hidden = true;
-  calibrate();
+  calibrate(g0);
   setHint('本物のおみくじ箱みたいに<br>スマホを逆さにして 振ってね');
   watchSensor(status);
 });
@@ -264,16 +302,17 @@ function setHint(t){ if (t !== lastHint){ hintEl.innerHTML = t; lastHint = t; } 
 function resetStick(){ sPos = 0; sVel = 0; popped = false; waitUpright = false; pending = null; lastHint = ''; $('#stickNo').classList.remove('on'); $('#glow').classList.remove('on'); }
 
 /* スマホの「上下」の向きを合わせる（機種によってセンサーの符号が逆のため） */
-function calibrate(){
+function calibrate(g0 = gNow){
   const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   upSign = ios ? -1 : 1;
-  if (gNow && Math.abs(gNow.y) > 3) upSign = Math.sign(gNow.y);   // 「はじめる」を押した時は画面を見ている＝上向き
+  if (g0 && Math.abs(g0.y) > 3) upSign = Math.sign(g0.y);   // 「はじめる」を押した時は画面を見ている＝上向き
 }
 
 function loop(){
   if (!popped){
-    sVel += (down - 0.25) * SETTINGS.slide;            // 少し傾けた程度では動かない
-    if (SETTINGS.needShake && sPos > SETTINGS.stuckAt && sVel > 0 && !pushing) sVel *= 0.3;   // 途中で引っかかる
+    const beyond = SETTINGS.needShake && sPos > SETTINGS.stuckAt;   // 引っかかる位置より先は、振らないと進まない
+    if (!beyond || down < 0.25) sVel += (down - 0.25) * SETTINGS.slide;   // 少し傾けた程度では動かない
+    if (beyond && sVel > 0 && !pushing) sVel *= 0.3;
   } else {
     sVel += (1.12 - sPos) * 0.1;
   }
@@ -284,8 +323,8 @@ function loop(){
 
   bvx += (tx - bx) * 0.22; bvx *= 0.68; bx += bvx; bvy += (ty - by) * 0.22; bvy *= 0.68; by += bvy;
   tx *= 0.86; ty *= 0.86; rotT *= 0.9; rot += (rotT - rot) * 0.2;
-  boxEl.setAttribute('transform', `translate(${bx.toFixed(2)} ${by.toFixed(2)}) rotate(${rot.toFixed(2)} 150 440)`);
-  stickEl.setAttribute('transform', `translate(0 ${(-Math.min(sPos, 1.12) * 160).toFixed(2)})`);
+  boxEl.setAttribute('transform', `translate(${(bx * 2.2).toFixed(2)} ${(by * 2.2).toFixed(2)}) rotate(${(rot * .5).toFixed(2)} 470 1450) translate(470 836) scale(1.05) translate(-470 -836)`);
+  stickEl.setAttribute('transform', `translate(0 ${(-Math.min(sPos, 1.12) * 250).toFixed(2)})`);
 
   /* 逆さのときは文字も逆さにして読めるように */
   const f = down > 0.45;
@@ -322,10 +361,11 @@ function shake(a = 20){
 /* 棒が抜けた */
 function pop(){
   popped = true; active = false;
-  const {rank, card} = judge();
+  const r = judge(); if (!r){ active = false; render(); return; }
+  const {rank} = r;
   const no = 1 + Math.floor(Math.random() * 50);
-  pending = {rank, card};
-  $('#day').textContent = `${S.day}日目（参加${S.count}回）`;
+  pending = r;
+  $('#day').textContent = dayLabel();
   $('#stickNo').textContent = toKanji(no) + '番'; $('#stickNo').classList.add('on');
   if (rank === '大吉') $('#glow').classList.add('on');
   chime(false); if (navigator.vibrate) navigator.vibrate([40, 60, 40]);
@@ -335,14 +375,15 @@ function pop(){
 }
 function showResult(){
   if (!waitUpright || !pending) return;
-  waitUpright = false; const {rank, card} = pending;
+  waitUpright = false; const res = pending;
   setHint(`…でた！<br>${$('#stickNo').textContent}`);
-  setTimeout(() => result(rank, card), 900);
+  setTimeout(() => result(res), 900);
 }
-function result(rank, card){
+function result({rank, cards, rare, forDay}){
   const big = rank === '大吉'; chime(big);
+  const head = `<p class="title">1月${forDay}日の カード 2枚</p>`;
   if (!big){
-    open(`${cardHTML(card, rank)}<p>${MSG[rank]}</p><button class="gold" data-close>とじる</button>`);
+    open(`${head}<p class="rankBig">${rank}</p>${pairHTML(cards, '')}<p>${MSG[rank]}</p><button class="gold" data-close>とじる</button>`);
     return;
   }
   open(`<div class="card gold" style="display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#fff3c4,#f0c35a 55%,#c88a1c)"><div style="font-size:72px;font-weight:900;color:#7a0b1f;writing-mode:vertical-rl;letter-spacing:.1em">大吉</div></div><p>${MSG[rank]}</p><button class="gold" id="toEnv">ノーリーから なにか…？</button>`);
@@ -352,7 +393,11 @@ function result(rank, card){
     <button class="gold" id="openEnv">タップして あける</button>`;
     $('#openEnv').onclick = () => {
       $('#envWrap').classList.add('open'); chime(true);
-      setTimeout(() => { $('#envWrap').innerHTML = cardHTML(card, '大吉', 'gold') + '<p style="text-align:center;margin-top:8px">お年玉レア：ノーリーの家のお正月</p>'; $('#openEnv').outerHTML = '<button class="gold" data-close>とじる</button>'; }, 700);
+      setTimeout(() => {
+        $('#envWrap').innerHTML = cardHTML(rare, '', 'gold') + '<p style="text-align:center;margin-top:8px">お年玉レア：ノーリーの家のお正月</p>';
+        $('#openEnv').outerHTML = `<button class="gold" id="toPair">1月${forDay}日のカードも見る</button>`;
+        $('#toPair').onclick = () => { ovIn.innerHTML = `${head}<p class="rankBig kin">大吉</p>${pairHTML(cards, '')}<button class="gold" data-close>とじる</button>`; };
+      }, 700);
     };
   };
 }
@@ -367,6 +412,7 @@ window.addEventListener('devicemotion', e => {
   if ((lin && lin.x != null) || (g && g.x != null)) sensorSeen = true;
   if (g && g.y != null){
     gNow = {x:g.x, y:g.y, z:g.z};
+    document.documentElement.style.setProperty('--tilt', (g.x * 14).toFixed(1) + 'px');   // 傾けるとレアの光が動く
     const up = Math.max(-1, Math.min(1, (g.y * upSign) / 9.81));   // +1 まっすぐ / -1 逆さ
     down += (-up - down) * 0.25;
   }
@@ -390,14 +436,14 @@ $('#openCol').addEventListener('click', () => {
   const rare = S.rare ? findCard(S.rare) : null;
   const done = S.owned.length === OUT.length && S.rare;
   open(`<p class="title">あつめたカード</p>
-    <p class="legend">記念NFT・外のお正月6枚・お年玉レア1枚</p>
+    <p class="legend">記念NFT・外のお正月6枚（1日2枚×三が日）・お年玉レア1枚</p>
     <div class="grid">${slot(KINEN, S.kinen)}${OUT.map(c => slot(c, S.owned.includes(c.id))).join('')}${rare ? slot(rare, true) : '<div class="slot">お年玉レア</div>'}</div>
     ${done ? '<p class="title" style="color:#ffe28a">コンプリート！</p>' : ''}
     <button class="gold" data-close>とじる</button>`);
 });
 
 ov.addEventListener('click', e => { if (e.target.closest('[data-close]')){ close(); render(); } });
-$('#nextDay').addEventListener('click', () => { S.day = Math.min(LAST_DAY, S.day + 1); save(); close(); render(); });
+$('#nextDay').addEventListener('click', () => { S.day = Math.min(CATCHUP_END + 1, S.day + 1); save(); close(); render(); });
 $('#reset').addEventListener('click', () => { S = fresh(); save(); close(); render(); });
 render();
 }

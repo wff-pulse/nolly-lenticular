@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ノーリーのお正月あそび</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* センサー演出 3種：東を向くと初日の出／伏せると寝正月／じっとしてると寄ってくる */
+:root{--red:#b3122e;--gold:#e8b34a;--cream:#fff7e8;--ink:#2b1a12}
+*{box-sizing:border-box;margin:0;min-width:0}
+html,body{height:100%}
+body{font-family:'Zen Maru Gothic',sans-serif;color:var(--cream);background:#120c2a;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 18px;font-weight:700}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.gold{background:var(--gold);color:var(--ink)}
+.ghost{background:rgba(255,255,255,.16);color:var(--cream)}
+.tabs{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;gap:6px;justify-content:center;padding:calc(env(safe-area-inset-top) + 10px) 10px 8px}
+.tabs button{min-height:38px;font-size:14px;background:rgba(0,0,0,.3);color:var(--cream)}
+.tabs button[aria-selected=true]{background:var(--gold);color:var(--ink)}
+.scene{position:fixed;inset:0;display:none;overflow:hidden}
+.scene.on{display:block}
+.msg{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 64px);text-align:center;font-weight:900;font-size:19px;line-height:1.45;text-shadow:0 2px 8px rgba(0,0,0,.5);z-index:3}
+.msg small{display:block;font-size:13px;font-weight:500;opacity:.9}
+.debug{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;gap:6px;justify-content:center;align-items:center;z-index:4;font-size:12px}
+.debug button{min-height:34px;font-size:12px;padding:0 12px;background:rgba(0,0,0,.35);color:var(--cream)}
+.debug input{width:150px}
+/* 初日の出 */
+#sky{position:absolute;inset:0;background:linear-gradient(#120c2a,#3a2463 60%,#7a3a6a)}
+#sun{position:absolute;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;background:radial-gradient(circle,#fff8d6 0 30%,#ffd25a 45%,rgba(255,140,60,.55) 62%,rgba(255,140,60,0) 72%);will-change:left,top}
+.sea{position:absolute;left:0;right:0;top:64%;bottom:0;background:linear-gradient(#1f2a66,#0e1438)}
+.sea::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,rgba(160,200,255,.18) 0 2px,transparent 2px 22px)}
+#shine{position:absolute;left:50%;top:64%;width:90px;height:36%;transform:translateX(-50%);background:linear-gradient(rgba(255,214,120,.8),rgba(255,214,120,0));opacity:0;filter:blur(4px)}
+.compass{position:absolute;top:calc(env(safe-area-inset-top) + 60px);left:0;right:0;height:34px;overflow:hidden;border-top:1px solid rgba(255,255,255,.25);border-bottom:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.18)}
+#ribbon{position:absolute;top:0;height:100%;left:50%}
+#ribbon span{position:absolute;white-space:nowrap;top:6px;transform:translateX(-50%);font-weight:900;font-size:15px}
+#ribbon span.e{color:#ffd25a}
+.compass::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:#fff;transform:translateX(-50%)}
+.arrow{position:absolute;top:46%;font-size:40px;font-weight:900;color:#ffd25a;text-shadow:0 0 12px rgba(255,210,90,.8);animation:nudge 1s ease-in-out infinite;display:none}
+.arrow.l{left:14px}.arrow.r{right:14px}
+@keyframes nudge{50%{transform:translateX(6px)}}
+.arrow.l{animation-name:nudgeL}@keyframes nudgeL{50%{transform:translateX(-6px)}}
+#rock{position:absolute;left:50%;bottom:9%;width:58%;max-width:300px;height:14%;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 20%,#4a3a3a,#231a1a 70%);border-radius:50% 50% 12% 12%/60% 60% 12% 12%}
+#sunNolly{position:absolute;left:50%;bottom:19%;width:42%;max-width:220px;transform:translateX(-50%)}
+#greet{position:absolute;left:0;right:0;top:24%;text-align:center;font-size:clamp(30px,9vw,44px);font-weight:900;color:#fff;text-shadow:0 0 18px rgba(255,200,90,.9),0 2px 0 var(--red);opacity:0;transition:opacity 1.2s}
+#greet.on{opacity:1}
+/* 寝正月 */
+#room{position:absolute;inset:0;background:linear-gradient(#f3d7a6,#e7c08a 58%,#b98a4e 58%,#a57a42)}
+#room::before{content:"";position:absolute;left:0;right:0;top:58%;bottom:0;background:repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 2px,transparent 2px 33%)}
+.kotatsu{position:absolute;left:50%;bottom:14%;width:86%;max-width:420px;height:20%;transform:translateX(-50%);background:linear-gradient(#c83a3a,#9e2424);border-radius:24px 24px 10px 10px;box-shadow:inset 0 10px 0 #e8b34a}
+.kotatsu::before{content:"";position:absolute;left:-4%;right:-4%;top:-10%;height:16%;background:#6b3b1e;border-radius:8px}
+.mikan{position:absolute;bottom:34.5%;width:34px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffbf55,#f08a12)}
+#sleepWrap{position:absolute;left:50%;bottom:25%;width:52%;max-width:260px;transform:translateX(-50%)}
+#sleepNolly{width:100%;display:block;transform-origin:50% 100%}
+#sleepNolly.breath{animation:breath 3s ease-in-out infinite}
+@keyframes breath{50%{transform:scaleY(.97) scaleX(1.02)}}
+.zz{position:absolute;right:-6%;top:6%;font-weight:900;color:#5a4a8a;font-size:28px;opacity:0}
+.zz.on{animation:zz 2.4s ease-in-out infinite}
+@keyframes zz{0%{opacity:0;transform:translate(0,10px) scale(.7)}30%{opacity:1}100%{opacity:0;transform:translate(24px,-40px) scale(1.2)}}
+.bubble{position:absolute;left:50%;top:-14%;transform:translateX(-50%);white-space:nowrap;background:#fff;color:var(--ink);font-weight:900;font-size:16px;padding:8px 14px;border-radius:18px;opacity:0;transition:opacity .4s}
+.bubble.on{opacity:1}
+#record{position:absolute;top:calc(env(safe-area-inset-top) + 62px);left:0;right:0;text-align:center;font-weight:900;color:#6b3b1e;font-size:15px}
+#nesho .msg{color:#3a2010;text-shadow:0 0 10px rgba(255,240,210,.9)}
+#dark{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .6s;pointer-events:none;z-index:2}
+#dark.on{opacity:.85}
+/* なかよし */
+#field{position:absolute;inset:0;background:linear-gradient(#bfe3ff,#e9f6ff 52%,#dfe9c8 52%,#c9d9a8)}
+.kado{position:absolute;bottom:40%;width:56px;height:150px}
+.kado i{position:absolute;bottom:0;width:16px;background:#4f9a4a;border-radius:3px;clip-path:polygon(0 12%,100% 0,100% 100%,0 100%)}
+.kado b{position:absolute;bottom:0;left:-6px;right:-6px;height:34%;background:#c9a15a;border-radius:6px}
+#friend{position:absolute;left:50%;bottom:12%;transform-origin:50% 100%;will-change:transform}
+#friend img{width:min(70vw,340px);display:block}
+#bang{position:absolute;left:58%;top:-6%;font-size:54px;font-weight:900;color:#e8402c;opacity:0}
+#bang.on{animation:bang .9s ease-out}
+@keyframes bang{0%{opacity:0;transform:scale(.4)}20%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:scale(1)}}
+#purr{position:absolute;z-index:3;text-shadow:0 0 10px #fff;left:0;right:0;top:20%;text-align:center;font-size:28px;font-weight:900;color:#b3122e;opacity:0;transition:opacity .4s}
+#purr.on{opacity:1}
+#meter{position:absolute;top:calc(env(safe-area-inset-top) + 62px);left:50%;transform:translateX(-50%);width:62%;height:10px;border-radius:5px;background:rgba(0,0,0,.12);overflow:hidden}
+#meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9ab3,#e8402c);transition:width .3s}
+#naka .msg{color:#3a2010;text-shadow:0 0 10px rgba(255,255,255,.95)}
+/* はじめる */
+#gate{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;background:radial-gradient(circle at 50% 30%,#c8183a,#b3122e 45%,#6e0a1c);text-align:center}
+#gate h1{font-size:clamp(28px,8vw,38px);font-weight:900;line-height:1.2}
+#gate img{width:min(200px,50vw)}
+#gate p{font-size:14px;opacity:.9;line-height:1.7}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <h1>ノーリーの<br>お正月あそび</h1>
+  <img src="../assets/nolly-front.webp" alt="ノーリー">
+  <p>スマホの向きや動きにノーリーが反応します。<br>「動作と方向」の許可を求められたら「許可」を選んでね</p>
+  <button class="gold" id="go" style="min-height:56px;font-size:18px;min-width:240px">はじめる</button>
+</div>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-s="sunrise">初日の出</button>
+  <button role="tab" aria-selected="false" data-s="nesho">寝正月</button>
+  <button role="tab" aria-selected="false" data-s="naka">なかよし</button>
+</nav>
+
+<!-- 1. 東を向くと初日の出 -->
+<section class="scene on" id="sunrise">
+  <div id="sky"></div>
+  <div id="sun"></div>
+  <div class="sea"></div>
+  <div id="shine"></div>
+  <div class="compass"><div id="ribbon"></div></div>
+  <div class="arrow l" id="arL">‹</div><div class="arrow r" id="arR">›</div>
+  <div id="greet">あけまして<br>おめでとう</div>
+  <div id="rock"></div>
+  <img id="sunNolly" src="../assets/nolly-back.webp" alt="初日の出を待つノーリー">
+  <p class="msg" id="sunMsg">スマホを持って<br>東の方角を探してね</p>
+  <div class="debug"><span>試作用 方角</span><input type="range" id="dbgHead" min="0" max="359" value="0" aria-label="方角（試作用）"></div>
+</section>
+
+<!-- 2. 伏せると寝正月 -->
+<section class="scene" id="nesho">
+  <div id="room"></div>
+  <p id="record"></p>
+  <div class="mikan" style="left:18%"></div><div class="mikan" style="left:26%;bottom:36%"></div>
+  <div id="sleepWrap">
+    <div class="bubble" id="talk"></div>
+    <img id="sleepNolly" src="../assets/nolly-front.webp" alt="ノーリー">
+    <span class="zz" id="zz1">Z</span><span class="zz" id="zz2" style="animation-delay:1.2s;font-size:20px">z</span>
+  </div>
+  <div class="kotatsu"></div>
+  <div id="dark"></div>
+  <p class="msg" id="neMsg">スマホを 画面を下にして<br>机に伏せてみてね</p>
+  <div class="debug"><span>試作用</span><button id="dbgDown">伏せる</button><button id="dbgUp">持ち上げる</button></div>
+</section>
+
+<!-- 3. じっとしてると寄ってくる -->
+<section class="scene" id="naka">
+  <div id="field"></div>
+  <div class="kado" style="left:8%"><i style="left:4px;height:100%"></i><i style="left:20px;height:84%"></i><i style="left:36px;height:70%"></i><b></b></div>
+  <div class="kado" style="right:8%"><i style="left:4px;height:70%"></i><i style="left:20px;height:84%"></i><i style="left:36px;height:100%"></i><b></b></div>
+  <div id="meter"><i id="meterBar"></i></div>
+  <p id="purr">ゴロゴロ…</p>
+  <div id="friend"><span id="bang">！</span><img id="friendImg" src="../assets/nolly-front.webp" alt="近づいてくるノーリー"></div>
+  <p class="msg" id="nkMsg">スマホを じっと持っていてね<br><small>動かすと ノーリーがびっくりするよ</small></p>
+  <div class="debug"><span>試作用</span><button id="dbgMove">スマホを動かす</button></div>
+</section>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+/* ===== 音 ===== */
+let ac;
+function tone(f, t, d, type='sine', v=.12){ if(!ac) return; const o=ac.createOscillator(), g=ac.createGain(); o.type=type; o.frequency.value=f; g.gain.setValueAtTime(.0001, ac.currentTime+t); g.gain.linearRampToValueAtTime(v, ac.currentTime+t+.02); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime+t+d); o.connect(g).connect(ac.destination); o.start(ac.currentTime+t); o.stop(ac.currentTime+t+d+.05); }
+function noise(t, d, f, v){ if(!ac) return; const n=ac.createBufferSource(), b=ac.createBuffer(1, ac.sampleRate*d, ac.sampleRate), x=b.getChannelData(0); for(let i=0;i<x.length;i++) x[i]=Math.random()*2-1; n.buffer=b; const fl=ac.createBiquadFilter(); fl.type='lowpass'; fl.frequency.value=f; const g=ac.createGain(); g.gain.setValueAtTime(.0001,ac.currentTime+t); g.gain.linearRampToValueAtTime(v,ac.currentTime+t+d*.45); g.gain.linearRampToValueAtTime(.0001,ac.currentTime+t+d); n.connect(fl).connect(g).connect(ac.destination); n.start(ac.currentTime+t); }
+const snore = () => { noise(0, 1.4, 500, .25); noise(1.6, 1.1, 1400, .08); };          // すー…ぴー
+const purr = () => { for (let i = 0; i < 8; i++) tone(26 + Math.random()*4, i*.18, .16, 'sawtooth', .18); };
+const chime = () => [784, 988, 1175, 1568].forEach((f,i) => tone(f, i*.14, .7, 'sine', .1));
+const pop = () => tone(880, 0, .12, 'triangle', .12);
+
+/* ===== センサー ===== */
+let heading = null, beta = null, gamma = null, hasCompass = false;
+let lin = 0, rot = 0, gz = null, moved = 0;
+function onOri(e){
+  if (e.beta != null){ beta = e.beta; gamma = e.gamma; }
+  if (e.webkitCompassHeading != null){ heading = e.webkitCompassHeading; hasCompass = true; }
+  else if (e.absolute && e.alpha != null){ heading = (360 - e.alpha) % 360; hasCompass = true; }
+}
+window.addEventListener('deviceorientationabsolute', onOri);
+window.addEventListener('deviceorientation', onOri);
+window.addEventListener('devicemotion', e => {
+  const a = e.acceleration, r = e.rotationRate, g = e.accelerationIncludingGravity;
+  if (a && a.x != null) lin = Math.hypot(a.x, a.y, a.z);
+  if (r && r.alpha != null) rot = Math.hypot(r.alpha, r.beta, r.gamma);
+  if (g && g.z != null) gz = g.z * (ios ? -1 : 1);      // 上向きに置くと +9.8 になるよう揃える
+  if (lin > 1.6 || rot > 45) moved = performance.now();
+});
+async function askSensors(){
+  try{ if (typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) await DeviceMotionEvent.requestPermission(); }catch(e){}
+  try{ if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) await DeviceOrientationEvent.requestPermission(); }catch(e){}
+}
+
+/* ===== 画面切り替え ===== */
+let scene = 'sunrise';
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+  scene = b.dataset.s;
+  document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
+  document.querySelectorAll('.scene').forEach(s => s.classList.toggle('on', s.id === scene));
+}));
+$('#go').addEventListener('click', async () => {
+  try{ ac = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){}
+  await askSensors(); $('#gate').style.display = 'none';
+});
+
+/* ===== 1. 東を向くと初日の出 ===== */
+const FOV = 70;                       // 画面の横幅に見える角度
+let rise = 0, greeted = false, dbgHead = null;
+const DIRS = [['北',0],['北東',45],['東',90],['南東',135],['南',180],['南西',225],['西',270],['北西',315]];
+$('#ribbon').innerHTML = [-360, 0, 360].map(o => DIRS.map(([n, d]) => `<span class="${n === '東' ? 'e' : ''}" data-d="${d + o}">${n}</span>`).join('')).join('');
+const ribbonSpans = [...document.querySelectorAll('#ribbon span')];
+$('#dbgHead').addEventListener('input', e => { dbgHead = +e.target.value; });
+const wrap = d => ((d + 540) % 360) - 180;
+const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+function sunrise(dt){
+  const h = hasCompass ? heading : (dbgHead ?? 0);
+  const W = innerWidth, pxPerDeg = W / FOV;
+  ribbonSpans.forEach(s => { s.style.left = ((+s.dataset.d - h) * pxPerDeg) + 'px'; });
+  const diff = wrap(90 - h), near = Math.abs(diff) < 12;
+  rise = Math.max(0, Math.min(1, rise + (near ? dt / 3.2 : -dt / 12)));
+  const sunX = W / 2 + diff * pxPerDeg, horizon = innerHeight * .64;
+  const sun = $('#sun'); sun.style.left = sunX + 'px'; sun.style.top = (horizon + 40 - rise * innerHeight * .34) + 'px';
+  const top = mix([18,12,42], [92,120,200], rise), midc = mix([58,36,99], [255,170,110], rise), low = mix([122,58,106], [255,214,140], rise);
+  $('#sky').style.background = `linear-gradient(rgb(${top}),rgb(${midc}) 60%,rgb(${low}))`;
+  $('#shine').style.opacity = near ? rise : 0;
+  $('#shine').style.left = sunX + 'px';
+  $('#arL').style.display = !near && diff < 0 ? 'block' : 'none';
+  $('#arR').style.display = !near && diff > 0 ? 'block' : 'none';
+  const nolly = $('#sunNolly');
+  if (rise >= 1 && !greeted){ greeted = true; chime(); $('#greet').classList.add('on'); nolly.src = '../assets/nolly-drowsy.webp'; if (navigator.vibrate) navigator.vibrate([30,50,30]); }
+  if (greeted && rise < .6){ greeted = false; $('#greet').classList.remove('on'); nolly.src = '../assets/nolly-back.webp'; }
+  $('#sunMsg').innerHTML = greeted ? 'まぶしいね<br><small>2027年も よろしくね</small>'
+    : near ? '東を向いたよ！<br>そのまま まってね'
+    : !hasCompass && dbgHead === null ? '方角がわかりません<br><small>スマホで開いて「許可」を選んでね</small>'
+    : `東は ${diff > 0 ? '右' : '左'} だよ<br><small>スマホを持ったまま 体ごと回ってね</small>`;
+}
+
+/* ===== 2. 伏せると寝正月 ===== */
+const TALK = ['おもち… もういっこ…', 'こたつ… しあわせ…', 'おとしだま… どこ…', 'みかん… あまい…', 'はつゆめ… たのしい…'];
+let downSince = null, best = 0, wakeT = null, snoreT = null, dbgDown = false;
+$('#dbgDown').addEventListener('click', () => { dbgDown = true; });
+$('#dbgUp').addEventListener('click', () => { dbgDown = false; });
+function isFaceDown(){
+  if (dbgDown) return true;
+  if (beta != null && Math.abs(beta) > 150 && Math.abs(gamma ?? 0) < 35) return true;
+  return gz != null && gz < -7.5;
+}
+function setSleepFace(kind){ $('#sleepNolly').src = `../assets/nolly-${kind}.webp`; }
+function zz(on){ $('#zz1').classList.toggle('on', on); $('#zz2').classList.toggle('on', on); $('#sleepNolly').classList.toggle('breath', on); }
+function nesho(){
+  const down = isFaceDown(), now = performance.now();
+  if (down && downSince === null){
+    downSince = now; clearTimeout(wakeT); $('#dark').classList.add('on'); $('#talk').classList.remove('on');
+    setSleepFace('drowsy'); zz(true); snore(); snoreT = setInterval(snore, 3200);
+  }
+  if (down){ $('#neMsg').innerHTML = 'すー… ぴー…'; return; }
+  if (!down && downSince !== null){
+    const sec = (now - downSince) / 1000; downSince = null; clearInterval(snoreT); $('#dark').classList.remove('on');
+    best = Math.max(best, sec);
+    $('#record').textContent = `寝正月 ${sec.toFixed(0)}秒（最長 ${best.toFixed(0)}秒）`;
+    if (sec < 3){ setSleepFace('drowsy'); zz(false); $('#talk').textContent = 'ん…？'; $('#talk').classList.add('on'); $('#neMsg').innerHTML = 'もうちょっと 寝かせてあげて<br><small>伏せる時間が長いほど ぐっすり</small>'; }
+    else {
+      setSleepFace('sleep'); zz(true);
+      if (sec < 10){ $('#talk').textContent = 'すやすや…'; $('#neMsg').innerHTML = 'すやすや 寝てる…<br><small>もっと長く伏せると 寝言が聞けるかも</small>'; }
+      else { $('#talk').textContent = TALK[Math.floor(Math.random() * TALK.length)]; $('#neMsg').innerHTML = 'ぐっすり 寝正月…<br><small>寝言を言ってるよ</small>'; }
+      $('#talk').classList.add('on');
+    }
+    wakeT = setTimeout(() => {
+      zz(false); setSleepFace('drowsy'); $('#talk').textContent = 'ふぁ… おはよ';
+      wakeT = setTimeout(() => { setSleepFace('front'); $('#talk').classList.remove('on'); $('#neMsg').innerHTML = 'また 伏せてみてね<br><small>画面を下にして 机に置くよ</small>'; }, 1800);
+    }, sec < 3 ? 1600 : 4200);
+  }
+}
+
+/* ===== 3. じっとしてると寄ってくる ===== */
+let close = 0, stepT = 0, scared = 0, friends = false, dbgMoved = 0, hop = 0;
+$('#dbgMove').addEventListener('click', () => { dbgMoved = performance.now(); });
+function naka(dt){
+  const now = performance.now(), recent = Math.max(moved, dbgMoved);
+  const still = now - recent > 700;
+  const f = $('#friend');
+  if (!still && close > .12 && now - scared > 1200 && !friends){
+    scared = now; close = Math.max(0, close - .5); hop = 1;
+    $('#bang').classList.remove('on'); void $('#bang').offsetWidth; $('#bang').classList.add('on');
+    tone(1300, 0, .08, 'square', .06); tone(900, .07, .1, 'square', .05);
+    $('#nkMsg').innerHTML = 'びっくりさせちゃった！<br><small>じっとして 待ってあげてね</small>';
+  }
+  if (still && !friends){
+    stepT += dt;
+    if (stepT > .9){ stepT = 0; if (close < 1){ close = Math.min(1, close + .14); hop = 1; pop(); } }
+    if (close > 0 && close < 1 && now - scared > 1600) $('#nkMsg').innerHTML = close < .5 ? 'そろり… そろり…' : 'あと すこし…';
+  } else stepT = 0;
+  if (close >= 1 && !friends){
+    friends = true; purr(); if (navigator.vibrate) navigator.vibrate([20,40,20,40,20,40,20]);
+    $('#purr').classList.add('on'); $('#nkMsg').innerHTML = 'なかよしに なれたね！<br><small>ノーリーが すりすりしてるよ</small>';
+    setTimeout(() => { friends = false; close = .7; $('#purr').classList.remove('on'); }, 4500);
+  }
+  hop = Math.max(0, hop - dt * 4);
+  const scale = .32 + close * 1.05 + (friends ? .25 + Math.sin(now / 300) * .03 : 0);
+  const y = -Math.sin(hop * Math.PI) * 18 - (1 - close) * innerHeight * .22;
+  f.style.transform = `translate(-50%, ${y}px) scale(${scale})`;
+  $('#meterBar').style.width = (close * 100) + '%';
+}
+
+/* ===== ループ ===== */
+let last = performance.now();
+function loop(now){
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  if (scene === 'sunrise') sunrise(dt);
+  if (scene === 'nesho') nesho();
+  if (scene === 'naka') naka(dt);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
